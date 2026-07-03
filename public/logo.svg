@@ -1,0 +1,14 @@
+<svg width="280" height="120" viewBox="0 0 280 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g transform="translate(90,4)">
+    <path d="M50 10c-5 0-8 3.5-8 8 0 3 1.8 5 4 6.5L50 28" stroke="#0B1F3A" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+    <path d="M50 27 18 46c-2.4 1.4-3.6 3-3.6 5.2V54h71.2v-2.8c0-2.2-1.2-3.8-3.6-5.2L50 27z" fill="#0B1F3A"/>
+    <g>
+      <rect x="12" y="60" width="12.4" height="15" rx="2" fill="#F5821F"/>
+      <rect x="27.4" y="60" width="12.4" height="15" rx="2" fill="#F5A623"/>
+      <rect x="42.8" y="60" width="12.4" height="15" rx="2" fill="#0F9D45"/>
+      <rect x="58.2" y="60" width="12.4" height="15" rx="2" fill="#29ABE2"/>
+      <rect x="73.6" y="60" width="12.4" height="15" rx="2" fill="#E91E63"/>
+    </g>
+  </g>
+  <text x="140" y="100" text-anchor="middle" font-family="Georgia, 'Playfair Display', serif" font-size="15" font-weight="700" letter-spacing="3" fill="#0B1F3A">RETAILER'S CLUB INDIA</text>
+</svg>
