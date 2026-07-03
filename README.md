@@ -112,3 +112,4 @@ The `xlsx` package (SheetJS) on npm has known advisories. It's used **only** ser
 in the authenticated bulk-export route on trusted data (your own DB), so exposure is low.
 For the fully patched build, SheetJS recommends installing from their CDN — see
 <https://cli.sheetjs.com>. Swap it in if your security policy requires it.
+# RetailerInidaClub
