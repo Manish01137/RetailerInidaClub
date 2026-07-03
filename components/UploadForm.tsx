@@ -3,49 +3,39 @@
 import { useState } from "react";
 import ImageUploader, { LocalImage } from "./ImageUploader";
 import TagInput from "./TagInput";
-import { FIT_OPTIONS, SIZE_OPTIONS } from "@/lib/types";
+import { FIT_OPTIONS, SIZE_OPTIONS, BUSINESS_TYPE_OPTIONS } from "@/lib/types";
 
 type FormState = {
   product_name: string;
-  style_no: string;
-  brand: string;
   price: string;
   moq: string;
   colors: string[];
   sizes: string[];
   fabric: string;
   fit: string;
-  description: string;
   dispatch_time: string;
   shipping_info: string;
-  pieces_per_box: string;
-  mixed_sizes_available: boolean;
-  gst_bill_available: boolean;
-  seller_name: string;
-  seller_location: string;
-  seller_phone: string;
+  company_name: string;
+  city_state: string;
+  number: string;
+  business_type: string;
   seller_whatsapp: string;
 };
 
 const initialState: FormState = {
   product_name: "",
-  style_no: "",
-  brand: "",
   price: "",
   moq: "",
   colors: [],
   sizes: [],
   fabric: "",
   fit: "",
-  description: "",
   dispatch_time: "",
   shipping_info: "Pan India",
-  pieces_per_box: "",
-  mixed_sizes_available: false,
-  gst_bill_available: false,
-  seller_name: "",
-  seller_location: "",
-  seller_phone: "",
+  company_name: "",
+  city_state: "",
+  number: "",
+  business_type: "",
   seller_whatsapp: "",
 };
 
@@ -66,37 +56,6 @@ function Section({
       </div>
       {children}
     </div>
-  );
-}
-
-function Toggle({
-  label,
-  checked,
-  onChange,
-}: {
-  label: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={() => onChange(!checked)}
-      className="flex items-center justify-between gap-3 rounded-lg border border-slate/15 bg-off-white px-4 py-3 text-left transition hover:border-navy/30"
-    >
-      <span className="text-sm font-medium text-navy">{label}</span>
-      <span
-        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition ${
-          checked ? "bg-green" : "bg-slate/30"
-        }`}
-      >
-        <span
-          className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
-            checked ? "translate-x-5" : "translate-x-0.5"
-          }`}
-        />
-      </span>
-    </button>
   );
 }
 
@@ -128,12 +87,10 @@ export default function UploadForm({ onSuccess }: { onSuccess: () => void }) {
     else if (Number(form.price) <= 0 || Number.isNaN(Number(form.price)))
       e.price = "Enter a valid price.";
     if (!form.moq.trim()) e.moq = "MOQ is required.";
-    else if (
-      !Number.isInteger(Number(form.moq)) ||
-      Number(form.moq) <= 0
-    )
+    else if (!Number.isInteger(Number(form.moq)) || Number(form.moq) <= 0)
       e.moq = "Enter a valid whole number.";
-    if (!form.seller_phone.trim()) e.seller_phone = "Phone number is required.";
+    if (!form.number.trim()) e.number = "Number is required.";
+    if (!form.business_type) e.business_type = "Please select a business type.";
     if (images.length === 0) e.images = "Please add at least one image.";
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -143,7 +100,6 @@ export default function UploadForm({ onSuccess }: { onSuccess: () => void }) {
     ev.preventDefault();
     setServerError(null);
     if (!validate()) {
-      // scroll to first error
       const first = document.querySelector("[data-error='true']");
       first?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
@@ -151,29 +107,21 @@ export default function UploadForm({ onSuccess }: { onSuccess: () => void }) {
     setSubmitting(true);
     try {
       const fd = new FormData();
-      // scalar / array fields as JSON
       const payload = {
         product_name: form.product_name.trim(),
-        style_no: form.style_no.trim() || null,
-        brand: form.brand.trim() || null,
         price: Number(form.price),
         moq: Number(form.moq),
         colors: form.colors,
         sizes: form.sizes,
         fabric: form.fabric.trim() || null,
         fit: form.fit || null,
-        description: form.description.trim() || null,
         dispatch_time: form.dispatch_time.trim() || null,
         shipping_info: form.shipping_info.trim() || null,
-        pieces_per_box: form.pieces_per_box
-          ? Number(form.pieces_per_box)
-          : null,
-        mixed_sizes_available: form.mixed_sizes_available,
-        gst_bill_available: form.gst_bill_available,
-        seller_name: form.seller_name.trim() || null,
-        seller_location: form.seller_location.trim() || null,
-        seller_phone: form.seller_phone.trim(),
+        seller_name: form.company_name.trim() || null,
+        seller_location: form.city_state.trim() || null,
+        seller_phone: form.number.trim(),
         seller_whatsapp: form.seller_whatsapp.trim() || null,
+        business_type: form.business_type || null,
       };
       fd.append("data", JSON.stringify(payload));
       images.forEach((img) => fd.append("images", img.file, img.file.name));
@@ -215,39 +163,19 @@ export default function UploadForm({ onSuccess }: { onSuccess: () => void }) {
 
       {/* Basic info */}
       <Section title="Basic Info">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2" data-error={!!errors.product_name}>
-            <label className="field-label">
-              Product Name <span className="text-magenta">*</span>
-            </label>
-            <input
-              className={`field-input ${errClass("product_name")}`}
-              value={form.product_name}
-              onChange={(e) => set("product_name", e.target.value)}
-              placeholder="e.g. Men's Cotton Oversized T-Shirt"
-            />
-            {errors.product_name && (
-              <p className="mt-1 text-sm text-magenta">{errors.product_name}</p>
-            )}
-          </div>
-          <div>
-            <label className="field-label">Style No</label>
-            <input
-              className="field-input"
-              value={form.style_no}
-              onChange={(e) => set("style_no", e.target.value)}
-              placeholder="e.g. RCI-2045"
-            />
-          </div>
-          <div>
-            <label className="field-label">Brand</label>
-            <input
-              className="field-input"
-              value={form.brand}
-              onChange={(e) => set("brand", e.target.value)}
-              placeholder="e.g. Urban Threads"
-            />
-          </div>
+        <div data-error={!!errors.product_name}>
+          <label className="field-label">
+            Product Name <span className="text-magenta">*</span>
+          </label>
+          <input
+            className={`field-input ${errClass("product_name")}`}
+            value={form.product_name}
+            onChange={(e) => set("product_name", e.target.value)}
+            placeholder="e.g. Men's Cotton Oversized T-Shirt"
+          />
+          {errors.product_name && (
+            <p className="mt-1 text-sm text-magenta">{errors.product_name}</p>
+          )}
         </div>
       </Section>
 
@@ -360,6 +288,7 @@ export default function UploadForm({ onSuccess }: { onSuccess: () => void }) {
           <div>
             <label className="field-label">Fit</label>
             <select
+              aria-label="Fit"
               className="field-input"
               value={form.fit}
               onChange={(e) => set("fit", e.target.value)}
@@ -373,19 +302,6 @@ export default function UploadForm({ onSuccess }: { onSuccess: () => void }) {
             </select>
           </div>
         </div>
-      </Section>
-
-      {/* Description */}
-      <Section title="Description">
-        <textarea
-          rows={5}
-          className="field-input resize-y"
-          value={form.description}
-          onChange={(e) => set("description", e.target.value)}
-          placeholder={
-            "Add key highlights as bullet points, e.g.\n• Premium bio-washed cotton\n• Pre-shrunk, colorfast\n• Ready stock available"
-          }
-        />
       </Section>
 
       {/* Dispatch & Shipping */}
@@ -412,72 +328,41 @@ export default function UploadForm({ onSuccess }: { onSuccess: () => void }) {
         </div>
       </Section>
 
-      {/* Packaging */}
-      <Section title="Packaging">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="field-label">Pieces per Box</label>
-            <input
-              type="number"
-              min="0"
-              step="1"
-              inputMode="numeric"
-              className="field-input"
-              value={form.pieces_per_box}
-              onChange={(e) => set("pieces_per_box", e.target.value)}
-              placeholder="e.g. 12"
-            />
-          </div>
-          <div className="grid gap-3 sm:grid-cols-1">
-            <Toggle
-              label="Mixed Sizes Available"
-              checked={form.mixed_sizes_available}
-              onChange={(v) => set("mixed_sizes_available", v)}
-            />
-            <Toggle
-              label="GST Bill Available"
-              checked={form.gst_bill_available}
-              onChange={(v) => set("gst_bill_available", v)}
-            />
-          </div>
-        </div>
-      </Section>
-
       {/* Seller Contact */}
       <Section title="Seller Contact Info">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="field-label">Name</label>
+            <label className="field-label">Company Name</label>
             <input
               className="field-input"
-              value={form.seller_name}
-              onChange={(e) => set("seller_name", e.target.value)}
-              placeholder="Your name / firm name"
+              value={form.company_name}
+              onChange={(e) => set("company_name", e.target.value)}
+              placeholder="Your company / firm name"
             />
           </div>
           <div>
-            <label className="field-label">Location</label>
+            <label className="field-label">City &amp; State</label>
             <input
               className="field-input"
-              value={form.seller_location}
-              onChange={(e) => set("seller_location", e.target.value)}
+              value={form.city_state}
+              onChange={(e) => set("city_state", e.target.value)}
               placeholder="e.g. Tirupur, Tamil Nadu"
             />
           </div>
-          <div data-error={!!errors.seller_phone}>
+          <div data-error={!!errors.number}>
             <label className="field-label">
-              Phone <span className="text-magenta">*</span>
+              Number <span className="text-magenta">*</span>
             </label>
             <input
               type="tel"
               inputMode="tel"
-              className={`field-input ${errClass("seller_phone")}`}
-              value={form.seller_phone}
-              onChange={(e) => set("seller_phone", e.target.value)}
+              className={`field-input ${errClass("number")}`}
+              value={form.number}
+              onChange={(e) => set("number", e.target.value)}
               placeholder="e.g. +91 98765 43210"
             />
-            {errors.seller_phone && (
-              <p className="mt-1 text-sm text-magenta">{errors.seller_phone}</p>
+            {errors.number && (
+              <p className="mt-1 text-sm text-magenta">{errors.number}</p>
             )}
           </div>
           <div>
@@ -490,6 +375,27 @@ export default function UploadForm({ onSuccess }: { onSuccess: () => void }) {
               onChange={(e) => set("seller_whatsapp", e.target.value)}
               placeholder="e.g. +91 98765 43210"
             />
+          </div>
+          <div className="sm:col-span-2" data-error={!!errors.business_type}>
+            <label className="field-label">
+              Business Type <span className="text-magenta">*</span>
+            </label>
+            <select
+              aria-label="Business Type"
+              className={`field-input ${errClass("business_type")}`}
+              value={form.business_type}
+              onChange={(e) => set("business_type", e.target.value)}
+            >
+              <option value="">Select business type…</option>
+              {BUSINESS_TYPE_OPTIONS.map((b) => (
+                <option key={b} value={b}>
+                  {b}
+                </option>
+              ))}
+            </select>
+            {errors.business_type && (
+              <p className="mt-1 text-sm text-magenta">{errors.business_type}</p>
+            )}
           </div>
         </div>
       </Section>

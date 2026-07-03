@@ -50,7 +50,7 @@ export default async function ProductDetailRoute({
             href={`/api/admin/export/${p.id}`}
             className="btn-primary py-2 text-sm"
           >
-            Download This Product (CSV)
+            Download PDF
           </a>
         </div>
 
@@ -70,7 +70,6 @@ export default async function ProductDetailRoute({
           )}
 
           <dl className="mt-6">
-            <Row label="Brand" value={p.brand} />
             <Row
               label="Wholesale Price"
               value={`₹${Number(p.price).toLocaleString("en-IN")}`}
@@ -80,29 +79,13 @@ export default async function ProductDetailRoute({
             <Row label="Sizes" value={p.sizes?.join(", ")} />
             <Row label="Fabric" value={p.fabric} />
             <Row label="Fit" value={p.fit} />
-            <Row
-              label="Description"
-              value={
-                p.description ? (
-                  <span className="whitespace-pre-line">{p.description}</span>
-                ) : undefined
-              }
-            />
             <Row label="Dispatch Time" value={p.dispatch_time} />
             <Row label="Shipping" value={p.shipping_info} />
-            <Row label="Pieces Per Box" value={p.pieces_per_box} />
-            <Row
-              label="Mixed Sizes"
-              value={p.mixed_sizes_available ? "Yes" : "No"}
-            />
-            <Row
-              label="GST Bill"
-              value={p.gst_bill_available ? "Yes" : "No"}
-            />
-            <Row label="Seller Name" value={p.seller_name} />
-            <Row label="Seller Location" value={p.seller_location} />
-            <Row label="Seller Phone" value={p.seller_phone} />
-            <Row label="Seller WhatsApp" value={p.seller_whatsapp} />
+            <Row label="Business Type" value={p.business_type} />
+            <Row label="Company Name" value={p.seller_name} />
+            <Row label="City & State" value={p.seller_location} />
+            <Row label="Number" value={p.seller_phone} />
+            <Row label="WhatsApp" value={p.seller_whatsapp} />
           </dl>
         </div>
       </main>

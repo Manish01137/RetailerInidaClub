@@ -29,13 +29,17 @@ create table if not exists products (
   mixed_sizes_available boolean default false,
   gst_bill_available boolean default false,
 
-  seller_name text,
-  seller_location text,
-  seller_phone text,
+  seller_name text,          -- used as Company Name
+  seller_location text,      -- used as City & State
+  seller_phone text,         -- used as Number
   seller_whatsapp text,
+  business_type text,        -- Manufacturer | Wholesaler | Importer
 
   image_urls text[]
 );
+
+-- If the products table already exists from an earlier run, add the new column:
+alter table products add column if not exists business_type text;
 
 create index if not exists products_created_at_idx on products (created_at desc);
 

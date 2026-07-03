@@ -72,27 +72,19 @@ export async function POST(req: NextRequest) {
 
     const insertRow = {
       product_name: data.product_name,
-      style_no: data.style_no ?? null,
-      brand: data.brand ?? null,
       price: Number(data.price),
       moq: Number(data.moq),
       colors: Array.isArray(data.colors) ? data.colors : [],
       sizes: Array.isArray(data.sizes) ? data.sizes : [],
       fabric: data.fabric ?? null,
       fit: data.fit ?? null,
-      description: data.description ?? null,
       dispatch_time: data.dispatch_time ?? null,
       shipping_info: data.shipping_info ?? null,
-      pieces_per_box:
-        data.pieces_per_box === null || data.pieces_per_box === undefined
-          ? null
-          : Number(data.pieces_per_box),
-      mixed_sizes_available: !!data.mixed_sizes_available,
-      gst_bill_available: !!data.gst_bill_available,
       seller_name: data.seller_name ?? null,
       seller_location: data.seller_location ?? null,
       seller_phone: data.seller_phone,
       seller_whatsapp: data.seller_whatsapp ?? null,
+      business_type: data.business_type ?? null,
       image_urls: imageUrls,
     };
 

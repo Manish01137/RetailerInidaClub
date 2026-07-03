@@ -22,10 +22,17 @@ export default function SuccessScreen({
           Thank you!
         </h2>
         <p className="mt-2 text-slate">
-          Your product has been <span className="font-semibold text-green">successfully uploaded</span>.
-          Our team will review it shortly.
+          Your product has been{" "}
+          <span className="font-semibold text-green">successfully uploaded</span>.
+          Our team will review your submission shortly, and if approved, it will
+          be posted in the{" "}
+          <span className="font-semibold text-navy">
+            Retailer&apos;s Club India
+          </span>{" "}
+          community within{" "}
+          <span className="font-semibold text-saffron">48 hours</span>.
         </p>
-        <button onClick={onReset} className="btn-primary mt-6 w-full">
+        <button type="button" onClick={onReset} className="btn-primary mt-6 w-full">
           Submit Another Product
         </button>
       </div>

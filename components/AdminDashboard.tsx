@@ -68,7 +68,7 @@ export default function AdminDashboard() {
     const q = query.trim().toLowerCase();
     if (!q) return products;
     return products.filter((p) =>
-      [p.product_name, p.seller_name, p.brand, p.style_no]
+      [p.product_name, p.seller_name, p.business_type, p.seller_location]
         .filter(Boolean)
         .some((v) => (v as string).toLowerCase().includes(q))
     );
@@ -114,7 +114,7 @@ export default function AdminDashboard() {
         <div className="mb-5">
           <input
             className="field-input"
-            placeholder="Search by product name, seller, or brand…"
+            placeholder="Search by product, company, city, or business type…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -163,8 +163,10 @@ export default function AdminDashboard() {
                           <Thumb product={p} />
                           <div>
                             <p className="font-semibold text-navy">{p.product_name}</p>
-                            {p.brand && (
-                              <p className="text-xs text-slate/60">{p.brand}</p>
+                            {p.business_type && (
+                              <p className="text-xs text-slate/60">
+                                {p.business_type}
+                              </p>
                             )}
                           </div>
                         </div>

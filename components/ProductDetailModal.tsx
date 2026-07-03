@@ -78,7 +78,7 @@ export default function ProductDetailModal({
               href={`/api/admin/export/${product.id}`}
               className="btn-outline hidden py-2 text-sm sm:inline-flex"
             >
-              Download This Product
+              Download PDF
             </a>
             <button
               onClick={onClose}
@@ -136,11 +136,11 @@ export default function ProductDetailModal({
                 {product.moq} pcs
               </p>
             </div>
-            {product.brand && (
+            {product.business_type && (
               <div className="rounded-xl border border-slate/15 px-4 py-2">
-                <p className="brand-label text-slate/60">Brand</p>
+                <p className="brand-label text-slate/60">Business Type</p>
                 <p className="font-heading text-lg font-bold text-navy">
-                  {product.brand}
+                  {product.business_type}
                 </p>
               </div>
             )}
@@ -165,35 +165,17 @@ export default function ProductDetailModal({
             <Field label="Fit" value={product.fit} />
             <Field label="Dispatch Time" value={product.dispatch_time} />
             <Field label="Shipping" value={product.shipping_info} />
-            <Field label="Pieces Per Box" value={product.pieces_per_box} />
-            <Field
-              label="Options"
-              value={[
-                product.mixed_sizes_available ? "Mixed sizes" : null,
-                product.gst_bill_available ? "GST bill" : null,
-              ]
-                .filter(Boolean)
-                .join(" · ") || "—"}
-            />
           </dl>
-
-          {product.description && (
-            <div className="mt-5">
-              <dt className="brand-label text-slate/60">Description</dt>
-              <p className="mt-1 whitespace-pre-line text-navy">
-                {product.description}
-              </p>
-            </div>
-          )}
 
           {/* seller */}
           <div className="mt-5 rounded-xl border border-slate/10 bg-off-white p-4">
             <p className="brand-label mb-2 text-navy">Seller Contact</p>
             <dl className="grid gap-3 sm:grid-cols-2">
-              <Field label="Name" value={product.seller_name} />
-              <Field label="Location" value={product.seller_location} />
+              <Field label="Company Name" value={product.seller_name} />
+              <Field label="City & State" value={product.seller_location} />
+              <Field label="Business Type" value={product.business_type} />
               <Field
-                label="Phone"
+                label="Number"
                 value={
                   product.seller_phone ? (
                     <a
@@ -228,7 +210,7 @@ export default function ProductDetailModal({
             href={`/api/admin/export/${product.id}`}
             className="btn-primary mt-5 w-full sm:hidden"
           >
-            Download This Product (CSV)
+            Download PDF
           </a>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { isAuthed } from "@/lib/auth";
-import { singleProductCsv } from "@/lib/exportUtils";
+import { renderProductPdf } from "@/lib/productPdf";
 import { Product } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -27,16 +27,16 @@ export async function GET(
   }
 
   const product = data as Product;
-  const csv = singleProductCsv(product);
+  const pdf = await renderProductPdf(product);
   const slug =
     product.product_name.replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 40) ||
     "product";
-  const filename = `rci-${slug}-${product.id.slice(0, 8)}.csv`;
+  const filename = `rci-${slug}-${product.id.slice(0, 8)}.pdf`;
 
-  return new NextResponse(csv, {
+  return new NextResponse(new Uint8Array(pdf), {
     status: 200,
     headers: {
-      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Type": "application/pdf",
       "Content-Disposition": `attachment; filename="${filename}"`,
     },
   });
