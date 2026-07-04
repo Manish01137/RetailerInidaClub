@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Product } from "@/lib/types";
+import { buildWhatsappMessage } from "@/lib/whatsapp";
 
 function fmtDate(iso: string) {
   return new Date(iso).toLocaleString("en-IN", {
@@ -42,6 +43,26 @@ export default function ProductDetailModal({
 }) {
   const images = product.image_urls ?? [];
   const [active, setActive] = useState(0);
+  const [copied, setCopied] = useState(false);
+
+  async function copyWhatsapp() {
+    const msg = buildWhatsappMessage(product);
+    try {
+      await navigator.clipboard.writeText(msg);
+    } catch {
+      // Fallback for browsers/contexts without clipboard API
+      const ta = document.createElement("textarea");
+      ta.value = msg;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -73,21 +94,39 @@ export default function ProductDetailModal({
               Submitted {fmtDate(product.created_at)}
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <a
-              href={`/api/admin/export/${product.id}`}
-              className="btn-outline hidden py-2 text-sm sm:inline-flex"
-            >
-              Download PDF
-            </a>
-            <button
-              onClick={onClose}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-navy hover:bg-navy/5"
-              aria-label="Close"
-            >
-              ✕
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-navy hover:bg-navy/5"
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* actions */}
+        <div className="flex flex-wrap gap-2 border-b border-slate/10 bg-off-white px-5 py-3">
+          <button
+            type="button"
+            onClick={copyWhatsapp}
+            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white transition ${
+              copied ? "bg-navy" : "bg-green hover:opacity-90"
+            }`}
+          >
+            {copied ? "✓ Copied!" : "📋 Copy WhatsApp Message"}
+          </button>
+          <a
+            href={`/api/admin/images/${product.id}`}
+            className="btn-outline py-2 text-sm"
+          >
+            🖼️ Download Images (ZIP)
+          </a>
+          <a
+            href={`/api/admin/export/${product.id}`}
+            className="btn-outline py-2 text-sm"
+          >
+            📄 Download PDF
+          </a>
         </div>
 
         {/* body */}
@@ -204,14 +243,6 @@ export default function ProductDetailModal({
               />
             </dl>
           </div>
-
-          {/* mobile download button */}
-          <a
-            href={`/api/admin/export/${product.id}`}
-            className="btn-primary mt-5 w-full sm:hidden"
-          >
-            Download PDF
-          </a>
         </div>
       </div>
     </div>

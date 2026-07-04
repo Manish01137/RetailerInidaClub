@@ -3,7 +3,13 @@
 import { useState } from "react";
 import ImageUploader, { LocalImage } from "./ImageUploader";
 import TagInput from "./TagInput";
-import { FIT_OPTIONS, SIZE_OPTIONS, BUSINESS_TYPE_OPTIONS } from "@/lib/types";
+import {
+  FIT_OPTIONS,
+  SIZE_OPTIONS,
+  BUSINESS_TYPE_OPTIONS,
+  PRODUCT_BUCKET,
+} from "@/lib/types";
+import { supabase } from "@/lib/supabaseClient";
 
 type FormState = {
   product_name: string;
@@ -106,7 +112,39 @@ export default function UploadForm({ onSuccess }: { onSuccess: () => void }) {
     }
     setSubmitting(true);
     try {
-      const fd = new FormData();
+      // 1. Ask the server for signed upload URLs (one per image).
+      const signRes = await fetch("/api/upload/sign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          files: images.map((i) => ({
+            name: i.file.name,
+            type: i.file.type,
+            size: i.file.size,
+          })),
+        }),
+      });
+      const signJson = await signRes.json();
+      if (!signRes.ok) throw new Error(signJson.error || "Could not start upload.");
+
+      // 2. Upload each image straight to Supabase Storage (no size bottleneck).
+      const imageUrls: string[] = [];
+      for (let i = 0; i < images.length; i++) {
+        const up = signJson.uploads[i];
+        const { error: upErr } = await supabase.storage
+          .from(PRODUCT_BUCKET)
+          .uploadToSignedUrl(up.path, up.token, images[i].file, {
+            contentType: images[i].file.type || "image/jpeg",
+          });
+        if (upErr) {
+          throw new Error(
+            "Image upload failed — please check your internet connection and try again."
+          );
+        }
+        imageUrls.push(up.publicUrl);
+      }
+
+      // 3. Save the product record (small JSON payload).
       const payload = {
         product_name: form.product_name.trim(),
         price: Number(form.price),
@@ -122,17 +160,22 @@ export default function UploadForm({ onSuccess }: { onSuccess: () => void }) {
         seller_phone: form.number.trim(),
         seller_whatsapp: form.seller_whatsapp.trim() || null,
         business_type: form.business_type || null,
+        image_urls: imageUrls,
       };
-      fd.append("data", JSON.stringify(payload));
-      images.forEach((img) => fd.append("images", img.file, img.file.name));
 
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Upload failed.");
       onSuccess();
     } catch (err) {
       setServerError(
-        err instanceof Error ? err.message : "Something went wrong. Try again."
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again."
       );
     } finally {
       setSubmitting(false);

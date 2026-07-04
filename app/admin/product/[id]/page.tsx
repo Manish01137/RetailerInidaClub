@@ -6,6 +6,7 @@ import { Product } from "@/lib/types";
 import Header from "@/components/Header";
 import ImageGallery from "@/components/ImageGallery";
 import AdminLogin from "@/components/AdminLogin";
+import WhatsappCopyButton from "@/components/WhatsappCopyButton";
 
 export const dynamic = "force-dynamic";
 
@@ -46,12 +47,21 @@ export default async function ProductDetailRoute({
           <Link href="/admin" className="btn-outline py-2 text-sm">
             ← Back to Dashboard
           </Link>
-          <a
-            href={`/api/admin/export/${p.id}`}
-            className="btn-primary py-2 text-sm"
-          >
-            Download PDF
-          </a>
+          <div className="flex flex-wrap items-center gap-2">
+            <WhatsappCopyButton product={p} />
+            <a
+              href={`/api/admin/images/${p.id}`}
+              className="btn-outline py-2 text-sm"
+            >
+              🖼️ Images (ZIP)
+            </a>
+            <a
+              href={`/api/admin/export/${p.id}`}
+              className="btn-primary py-2 text-sm"
+            >
+              📄 PDF
+            </a>
+          </div>
         </div>
 
         <div className="card">

@@ -32,6 +32,8 @@ export type Product = {
   gst_bill_available?: boolean;
 };
 
+export const PRODUCT_BUCKET = "product-images";
+
 export const FIT_OPTIONS = ["Regular", "Slim", "Loose", "Oversized"] as const;
 export const SIZE_OPTIONS = ["S", "M", "L", "XL", "XXL"] as const;
 export const BUSINESS_TYPE_OPTIONS = [

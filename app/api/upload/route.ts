@@ -4,19 +4,12 @@ import { getSupabaseAdmin, PRODUCT_BUCKET } from "@/lib/supabaseAdmin";
 export const runtime = "nodejs";
 
 const MAX_IMAGES = 6;
-const MAX_SIZE = 8 * 1024 * 1024;
 
 export async function POST(req: NextRequest) {
   try {
-    const formData = await req.formData();
-    const raw = formData.get("data");
-    if (typeof raw !== "string") {
-      return NextResponse.json({ error: "Missing product data." }, { status: 400 });
-    }
+    const data = await req.json();
 
-    const data = JSON.parse(raw);
-
-    // Server-side validation of required fields
+    // Required fields
     if (!data.product_name || typeof data.product_name !== "string") {
       return NextResponse.json({ error: "Product name is required." }, { status: 400 });
     }
@@ -27,49 +20,28 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "A valid MOQ is required." }, { status: 400 });
     }
     if (!data.seller_phone || typeof data.seller_phone !== "string") {
-      return NextResponse.json({ error: "Seller phone is required." }, { status: 400 });
+      return NextResponse.json({ error: "Contact number is required." }, { status: 400 });
     }
 
-    const files = formData.getAll("images").filter((f): f is File => f instanceof File);
-    if (files.length === 0) {
+    // image_urls were uploaded directly to Supabase Storage by the client.
+    const imageUrls: unknown = data.image_urls;
+    if (!Array.isArray(imageUrls) || imageUrls.length === 0) {
       return NextResponse.json({ error: "At least one image is required." }, { status: 400 });
     }
-    if (files.length > MAX_IMAGES) {
+    if (imageUrls.length > MAX_IMAGES) {
       return NextResponse.json({ error: `Maximum ${MAX_IMAGES} images allowed.` }, { status: 400 });
+    }
+    // Only accept URLs that live in our own public bucket.
+    const prefix = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${PRODUCT_BUCKET}/`;
+    const cleanUrls: string[] = [];
+    for (const u of imageUrls) {
+      if (typeof u !== "string" || !u.startsWith(prefix)) {
+        return NextResponse.json({ error: "Invalid image reference." }, { status: 400 });
+      }
+      cleanUrls.push(u);
     }
 
     const supabase = getSupabaseAdmin();
-    const folder = crypto.randomUUID();
-    const imageUrls: string[] = [];
-
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      if (!file.type.startsWith("image/")) {
-        return NextResponse.json({ error: "Only image files are allowed." }, { status: 400 });
-      }
-      if (file.size > MAX_SIZE) {
-        return NextResponse.json({ error: "Each image must be under 8MB." }, { status: 400 });
-      }
-      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-      const path = `${folder}/${Date.now()}-${i}.${ext || "jpg"}`;
-      const buffer = Buffer.from(await file.arrayBuffer());
-
-      const { error: uploadError } = await supabase.storage
-        .from(PRODUCT_BUCKET)
-        .upload(path, buffer, {
-          contentType: file.type,
-          upsert: false,
-        });
-      if (uploadError) {
-        return NextResponse.json(
-          { error: `Image upload failed: ${uploadError.message}` },
-          { status: 500 }
-        );
-      }
-      const { data: pub } = supabase.storage.from(PRODUCT_BUCKET).getPublicUrl(path);
-      imageUrls.push(pub.publicUrl);
-    }
-
     const insertRow = {
       product_name: data.product_name,
       price: Number(data.price),
@@ -85,7 +57,7 @@ export async function POST(req: NextRequest) {
       seller_phone: data.seller_phone,
       seller_whatsapp: data.seller_whatsapp ?? null,
       business_type: data.business_type ?? null,
-      image_urls: imageUrls,
+      image_urls: cleanUrls,
     };
 
     const { data: inserted, error: insertError } = await supabase
