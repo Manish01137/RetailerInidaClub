@@ -11,6 +11,7 @@ export const EXPORT_COLUMNS: { key: keyof Product; label: string }[] = [
   { key: "sizes", label: "Sizes" },
   { key: "fabric", label: "Fabric" },
   { key: "fit", label: "Fit" },
+  { key: "description", label: "Description" },
   { key: "dispatch_time", label: "Dispatch Time" },
   { key: "shipping_info", label: "Shipping" },
   { key: "business_type", label: "Business Type" },

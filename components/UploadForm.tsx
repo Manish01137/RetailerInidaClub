@@ -19,6 +19,7 @@ type FormState = {
   sizes: string[];
   fabric: string;
   fit: string;
+  description: string;
   dispatch_time: string;
   shipping_info: string;
   company_name: string;
@@ -36,6 +37,7 @@ const initialState: FormState = {
   sizes: [],
   fabric: "",
   fit: "",
+  description: "",
   dispatch_time: "",
   shipping_info: "Pan India",
   company_name: "",
@@ -153,6 +155,7 @@ export default function UploadForm({ onSuccess }: { onSuccess: () => void }) {
         sizes: form.sizes,
         fabric: form.fabric.trim() || null,
         fit: form.fit || null,
+        description: form.description.trim() || null,
         dispatch_time: form.dispatch_time.trim() || null,
         shipping_info: form.shipping_info.trim() || null,
         seller_name: form.company_name.trim() || null,
@@ -345,6 +348,19 @@ export default function UploadForm({ onSuccess }: { onSuccess: () => void }) {
             </select>
           </div>
         </div>
+      </Section>
+
+      {/* Description */}
+      <Section title="Description">
+        <textarea
+          rows={5}
+          className="field-input resize-y"
+          value={form.description}
+          onChange={(e) => set("description", e.target.value)}
+          placeholder={
+            "Add key highlights as bullet points, e.g.\n• Premium bio-washed cotton\n• Pre-shrunk, colorfast\n• Ready stock available"
+          }
+        />
       </Section>
 
       {/* Dispatch & Shipping */}

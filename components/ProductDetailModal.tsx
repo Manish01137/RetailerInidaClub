@@ -206,6 +206,15 @@ export default function ProductDetailModal({
             <Field label="Shipping" value={product.shipping_info} />
           </dl>
 
+          {product.description && (
+            <div className="mt-5">
+              <p className="brand-label text-slate/60">Description</p>
+              <p className="mt-1 whitespace-pre-line text-navy">
+                {product.description}
+              </p>
+            </div>
+          )}
+
           {/* seller */}
           <div className="mt-5 rounded-xl border border-slate/10 bg-off-white p-4">
             <p className="brand-label mb-2 text-navy">Seller Contact</p>

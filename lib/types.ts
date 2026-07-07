@@ -11,6 +11,7 @@ export type Product = {
   sizes: string[] | null;
   fabric: string | null;
   fit: string | null;
+  description: string | null;
 
   dispatch_time: string | null;
   shipping_info: string | null;
@@ -26,7 +27,6 @@ export type Product = {
   // Legacy columns kept in the DB but no longer collected in the form.
   style_no?: string | null;
   brand?: string | null;
-  description?: string | null;
   pieces_per_box?: number | null;
   mixed_sizes_available?: boolean;
   gst_bill_available?: boolean;

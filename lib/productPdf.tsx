@@ -214,6 +214,15 @@ function ProductSheet({ product }: { product: Product }) {
           <Cell label="Shipping" value={product.shipping_info} />
         </View>
 
+        {product.description ? (
+          <View style={{ marginTop: 2 }}>
+            <Text style={s.cellLabel}>DESCRIPTION</Text>
+            <Text style={{ fontSize: 10.5, color: NAVY, marginTop: 2, lineHeight: 1.4 }}>
+              {product.description}
+            </Text>
+          </View>
+        ) : null}
+
         <View style={s.divider} />
 
         {/* Seller */}

@@ -89,6 +89,14 @@ export default async function ProductDetailRoute({
             <Row label="Sizes" value={p.sizes?.join(", ")} />
             <Row label="Fabric" value={p.fabric} />
             <Row label="Fit" value={p.fit} />
+            <Row
+              label="Description"
+              value={
+                p.description ? (
+                  <span className="whitespace-pre-line">{p.description}</span>
+                ) : undefined
+              }
+            />
             <Row label="Dispatch Time" value={p.dispatch_time} />
             <Row label="Shipping" value={p.shipping_info} />
             <Row label="Business Type" value={p.business_type} />

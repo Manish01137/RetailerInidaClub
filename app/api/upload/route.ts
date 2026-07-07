@@ -50,6 +50,7 @@ export async function POST(req: NextRequest) {
       sizes: Array.isArray(data.sizes) ? data.sizes : [],
       fabric: data.fabric ?? null,
       fit: data.fit ?? null,
+      description: data.description ?? null,
       dispatch_time: data.dispatch_time ?? null,
       shipping_info: data.shipping_info ?? null,
       seller_name: data.seller_name ?? null,
