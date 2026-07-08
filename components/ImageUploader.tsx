@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { compressImage } from "@/lib/imageCompress";
 
 export type LocalImage = {
   id: string;
@@ -9,7 +10,9 @@ export type LocalImage = {
 };
 
 const MAX_IMAGES = 6;
-const MAX_SIZE_MB = 8;
+// Original file cap (before compression). Big phone photos are allowed here
+// because we shrink them client-side before upload.
+const MAX_SIZE_MB = 25;
 
 export default function ImageUploader({
   images,
@@ -23,14 +26,21 @@ export default function ImageUploader({
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [optimizing, setOptimizing] = useState(false);
 
   const addFiles = useCallback(
-    (fileList: FileList | null) => {
+    async (fileList: FileList | null) => {
       if (!fileList) return;
       setLocalError(null);
       const incoming = Array.from(fileList);
+      const room = MAX_IMAGES - images.length;
+      if (incoming.length > room) {
+        setLocalError(`You can upload up to ${MAX_IMAGES} images.`);
+      }
+
+      setOptimizing(true);
       const accepted: LocalImage[] = [];
-      for (const file of incoming) {
+      for (const file of incoming.slice(0, Math.max(0, room))) {
         if (!file.type.startsWith("image/")) {
           setLocalError("Only image files are allowed.");
           continue;
@@ -39,17 +49,16 @@ export default function ImageUploader({
           setLocalError(`Each image must be under ${MAX_SIZE_MB}MB.`);
           continue;
         }
+        // Shrink before storing so previews are light and uploads are fast.
+        const compressed = await compressImage(file);
         accepted.push({
           id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2)}`,
-          file,
-          url: URL.createObjectURL(file),
+          file: compressed,
+          url: URL.createObjectURL(compressed),
         });
       }
-      const combined = [...images, ...accepted].slice(0, MAX_IMAGES);
-      if (images.length + accepted.length > MAX_IMAGES) {
-        setLocalError(`You can upload up to ${MAX_IMAGES} images.`);
-      }
-      onChange(combined);
+      setOptimizing(false);
+      onChange([...images, ...accepted].slice(0, MAX_IMAGES));
     },
     [images, onChange]
   );
@@ -104,10 +113,10 @@ export default function ImageUploader({
           />
         </svg>
         <p className="mt-2 font-semibold text-navy">
-          Tap to upload or drag &amp; drop
+          {optimizing ? "Optimizing images…" : "Tap to upload or drag & drop"}
         </p>
         <p className="mt-1 text-xs text-slate/70">
-          Up to {MAX_IMAGES} images · JPG/PNG · max {MAX_SIZE_MB}MB each
+          Up to {MAX_IMAGES} images · auto-compressed for fast upload
         </p>
         <input
           ref={inputRef}

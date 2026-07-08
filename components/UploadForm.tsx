@@ -73,6 +73,7 @@ export default function UploadForm({ onSuccess }: { onSuccess: () => void }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [progress, setProgress] = useState<string | null>(null);
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -113,6 +114,7 @@ export default function UploadForm({ onSuccess }: { onSuccess: () => void }) {
       return;
     }
     setSubmitting(true);
+    setProgress("Preparing upload…");
     try {
       // 1. Ask the server for signed upload URLs (one per image).
       const signRes = await fetch("/api/upload/sign", {
@@ -129,24 +131,42 @@ export default function UploadForm({ onSuccess }: { onSuccess: () => void }) {
       const signJson = await signRes.json();
       if (!signRes.ok) throw new Error(signJson.error || "Could not start upload.");
 
-      // 2. Upload each image straight to Supabase Storage (no size bottleneck).
+      // 2. Upload each image straight to Supabase Storage, with retries so a
+      //    single mobile-network hiccup doesn't fail the whole submission.
       const imageUrls: string[] = [];
       for (let i = 0; i < images.length; i++) {
         const up = signJson.uploads[i];
-        const { error: upErr } = await supabase.storage
-          .from(PRODUCT_BUCKET)
-          .uploadToSignedUrl(up.path, up.token, images[i].file, {
-            contentType: images[i].file.type || "image/jpeg",
-          });
-        if (upErr) {
+        setProgress(`Uploading image ${i + 1} of ${images.length}…`);
+
+        let uploaded = false;
+        let lastErr = "";
+        for (let attempt = 1; attempt <= 3 && !uploaded; attempt++) {
+          const { error: upErr } = await supabase.storage
+            .from(PRODUCT_BUCKET)
+            .uploadToSignedUrl(up.path, up.token, images[i].file, {
+              contentType: images[i].file.type || "image/jpeg",
+            });
+          if (!upErr) {
+            uploaded = true;
+          } else if (/exist|duplicate/i.test(upErr.message)) {
+            // Already there from a previous partial attempt — treat as success.
+            uploaded = true;
+          } else {
+            lastErr = upErr.message;
+            if (attempt < 3) await new Promise((r) => setTimeout(r, 700 * attempt));
+          }
+        }
+        if (!uploaded) {
           throw new Error(
-            "Image upload failed — please check your internet connection and try again."
+            `Image ${i + 1} failed to upload (${lastErr || "network error"}). ` +
+              "Please check your connection and try again."
           );
         }
         imageUrls.push(up.publicUrl);
       }
 
       // 3. Save the product record (small JSON payload).
+      setProgress("Saving product…");
       const payload = {
         product_name: form.product_name.trim(),
         price: Number(form.price),
@@ -182,6 +202,7 @@ export default function UploadForm({ onSuccess }: { onSuccess: () => void }) {
       );
     } finally {
       setSubmitting(false);
+      setProgress(null);
     }
   }
 
@@ -473,7 +494,7 @@ export default function UploadForm({ onSuccess }: { onSuccess: () => void }) {
         {submitting ? (
           <>
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-            Uploading…
+            {progress ?? "Uploading…"}
           </>
         ) : (
           "Submit Product"
